@@ -1,0 +1,27 @@
+id: T002
+persona: developer
+title: Enforce ALLOWED_IPS in the bearer auth middleware
+prompt: |
+  src/ssh_mcp_server/ip_allowlist.py already provides parse_allowed_ips(value, name), ip_allowed(client_ip, networks) and client_ip_from(direct_ip, forwarded_for, trusted_proxies).
+  In src/ssh_mcp_server/server.py:
+  1. Import all three. Near the other os.environ settings add a module-level ALLOWED_NETWORKS = parse_allowed_ips(os.environ.get('ALLOWED_IPS')). An empty tuple means no restriction. Also add TRUSTED_PROXY_NETWORKS = parse_allowed_ips(os.environ.get('TRUSTED_PROXIES'), 'TRUSTED_PROXIES'). An invalid ALLOWED_IPS or TRUSTED_PROXIES must make importing the module fail (parse_allowed_ips already raises ValueError); do not catch it.
+  2. Add a module logger: logger = logging.getLogger(__name__) (import logging).
+  3. At the very top of BearerAuthMiddleware.dispatch, before the public OAuth path check and before any bearer token check, work out the client IP as client_ip_from(request.client.host if request.client else None, ",".join(request.headers.getlist("x-forwarded-for")), TRUSTED_PROXY_NETWORKS); do not read X-Real-IP or any other header. If not ip_allowed(client_ip, ALLOWED_NETWORKS): log at WARNING "blocked request from IP %s (not in ALLOWED_IPS)" with that client IP, and return JSONResponse({"detail": "Forbidden"}, status_code=403). The log and the response must never include the Authorization header or the token. No token validation is attempted for a blocked IP, and this applies to every path, including the public OAuth and well-known paths.
+  4. Add ALLOWED_IPS and TRUSTED_PROXIES to env.example with short comments (comma separated IPs or CIDR ranges; ALLOWED_IPS unset allows all; TRUSTED_PROXIES lists the reverse proxies whose X-Forwarded-For is believed), and a short matching paragraph to README.md.
+base:
+  repo: ssh-gateway
+  rev: abd1e135c1ffe1a058dbdd67e3d738b379b304b0
+files_shown:
+  - src/ssh_mcp_server/server.py
+allowed_files:
+  - src/ssh_mcp_server/server.py
+  - env.example
+  - README.md
+max_removed_lines: 5
+check:
+  command: python -W ignore -m unittest discover -s check -p "test_*.py"
+regression:
+  command: python -W ignore -m unittest discover -s tests -p "test_*.py"
+time_limit_s: 1200
+attempts: 3
+notes: Depends on T001 (the module). Shows the whole 700 line server.py (about 7K tokens); if the junior's context is too small the packet is held as a spec problem. The bad/ solutions trust X-Forwarded-For from any peer, ignore TRUSTED_PROXIES, and check the token before the IP.
