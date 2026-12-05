@@ -5,6 +5,7 @@ import base64
 from contextlib import asynccontextmanager
 import hashlib
 import json
+import logging
 import os
 import re
 import secrets
@@ -23,9 +24,15 @@ from .ssh_client import SSHClient
 from .hardening import apply_policy, register_read_tools
 from .fixed_tools import register_read_group
 from .change_tools import register_change_group
+from .ip_allowlist import parse_allowed_ips, ip_allowed, client_ip_from
 
 # Load environment variables
 load_dotenv()
+
+# Module-level configuration
+ALLOWED_NETWORKS = parse_allowed_ips(os.environ.get('ALLOWED_IPS'))
+TRUSTED_PROXY_NETWORKS = parse_allowed_ips(os.environ.get('TRUSTED_PROXIES'), 'TRUSTED_PROXIES')
+logger = logging.getLogger(__name__)
 
 # Initialize MCP server
 mcp = FastMCP("mcp-ssh-gateway")
@@ -671,6 +678,16 @@ class BearerAuthMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next):
         path = request.url.path
+
+        # Check IP allowlist before any other processing
+        client_ip = client_ip_from(
+            request.client.host if request.client else None,
+            ",".join(request.headers.getlist("x-forwarded-for")),
+            TRUSTED_PROXY_NETWORKS
+        )
+        if not ip_allowed(client_ip, ALLOWED_NETWORKS):
+            logger.warning("blocked request from IP %s (not in ALLOWED_IPS)", client_ip)
+            return JSONResponse({"detail": "Forbidden"}, status_code=403)
 
         # Keep OAuth and discovery endpoints fully public.
         if _is_public_oauth_path(path):
