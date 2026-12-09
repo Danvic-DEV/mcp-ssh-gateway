@@ -254,6 +254,8 @@ original tools work exactly as before.
 | `READ_PATH_ALLOWLIST=/var/log,/srv/data` | Folders the file-reading tools (`read_file`, `list_directory`, and `tail_log` / `search_log` with `path`) may use. Symlinks are resolved on the server first, so a link cannot point outside. Unset: any absolute path works (the documented default), except in the `readonly` profile, where `read_file` and `list_directory` are not exposed until this is set. |
 | `WRITE_PATH_ALLOWLIST=/srv/app` | Folders `write_file` may write to (symlinks resolved first). Unset: any absolute path the SSH account can write. |
 | `SCRUB_OUTPUT=true` | Mask token-like strings (tokens, passwords, private keys, bearer headers, URL credentials) in every tool's output. Best effort. |
+| `ALLOWED_IPS=203.0.113.0/24,198.51.100.0/24` | Comma-separated CIDR blocks that are allowed to connect; all other IPs receive HTTP 403. Unset: allow all (original behaviour). |
+| `TRUSTED_PROXIES=198.51.100.0/24` | Trusted reverse-proxy networks whose X-Forwarded-For headers are honoured for the IP allowlist check. Needed when the server sits behind a load balancer or proxy so it can see the real client IP instead of the proxy's address. Unset: only the direct TCP peer is checked (no trusted proxies). |
 | `REQUIRE_AUTH=true` | Refuse to start unless `AUTH_TOKEN` is set. When `AUTH_TOKEN` is unset the server logs a warning at startup. |
 
 The fixed read-only tools take validated arguments and run one fixed command

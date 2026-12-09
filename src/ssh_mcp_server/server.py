@@ -23,6 +23,7 @@ from .ssh_client import SSHClient
 from .hardening import apply_policy, register_read_tools
 from .fixed_tools import register_read_group
 from .change_tools import register_change_group
+from .ip_allowlist import _ALLOWED_IPS_NETWORKS, _TRUSTED_PROXIES_NETWORKS, check_allowed_ips
 
 # Load environment variables
 load_dotenv()
@@ -666,6 +667,23 @@ app = Starlette(
 app.router.redirect_slashes = False
 
 
+class IPAllowlistMiddleware(BaseHTTPMiddleware):
+    """Enforce the ALLOWED_IPS allowlist on every request (FR-003).
+
+    Refused requests receive a generic 403 without revealing the allowlist or
+    why they were refused (FR-004) and are logged at WARNING with the client
+    address but never with credentials (FR-005).
+    """
+
+    async def dispatch(self, request: Request, call_next):
+        if not check_allowed_ips(request, _ALLOWED_IPS_NETWORKS, _TRUSTED_PROXIES_NETWORKS):
+            return JSONResponse(
+                {"detail": "Forbidden"},
+                status_code=403,
+            )
+        return await call_next(request)
+
+
 class BearerAuthMiddleware(BaseHTTPMiddleware):
     """Protect /mcp and /sse with bearer auth when AUTH_TOKEN is configured."""
 
@@ -688,6 +706,7 @@ class BearerAuthMiddleware(BaseHTTPMiddleware):
         return await call_next(request)
 
 
+app.add_middleware(IPAllowlistMiddleware)
 app.add_middleware(BearerAuthMiddleware)
 
 
