@@ -23,8 +23,7 @@ from .ssh_client import SSHClient
 from .hardening import apply_policy, register_read_tools
 from .fixed_tools import register_read_group
 from .change_tools import register_change_group
-from .ip_allowlist import _ALLOWED_IPS_NETWORKS, check_allowed_ips
-from .ip_allowlist import _ALLOWED_IPS_NETWORKS, check_allowed_ips
+from .ip_allowlist import _ALLOWED_IPS_NETWORKS, _TRUSTED_PROXIES_NETWORKS, check_allowed_ips
 
 # Load environment variables
 load_dotenv()
@@ -677,7 +676,7 @@ class IPAllowlistMiddleware(BaseHTTPMiddleware):
     """
 
     async def dispatch(self, request: Request, call_next):
-        if not check_allowed_ips(request, _ALLOWED_IPS_NETWORKS):
+        if not check_allowed_ips(request, _ALLOWED_IPS_NETWORKS, _TRUSTED_PROXIES_NETWORKS):
             return JSONResponse(
                 {"detail": "Forbidden"},
                 status_code=403,
