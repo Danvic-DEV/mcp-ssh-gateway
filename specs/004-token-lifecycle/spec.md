@@ -8,6 +8,12 @@
 
 **Input**: User description: "Implement proper token lifecycle management. Current implementation issues static non-expiring access tokens. This is a security risk and doesn't follow OAuth 2.0 best practices. Proposed: Short-lived access tokens: access tokens expire after 1 hour; include `expires_in: 3600` in token response; validate expiry on every request. Refresh tokens: issue refresh token alongside access token; refresh tokens valid for 7 days; implement `POST /oauth/token` with `grant_type=refresh_token`; refresh tokens are single-use (rotate on each use); store refresh tokens in `/app/ssh_keys/refresh_tokens.json`. Token revocation: implement `POST /oauth/revoke` per RFC 7009; accept `token` and `token_type_hint` parameters; revoke both access and refresh tokens; add `/oauth/revoke` to OAuth discovery document. Discovery document updates: add `grant_types_supported: [\"authorization_code\", \"refresh_token\"]`; add `revocation_endpoint`; add `token_endpoint_auth_methods_supported`. Priority: must-have before public internet exposure. (Source: GitHub issue #3, Danvic-DEV/mcp-ssh-gateway.)"
 
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: Is the Cline token from spec 002 accepted as a bearer? → A: Yes. In `cline` mode, and in the combined mode, the separate Cline token is accepted as a bearer, as an explicit exception to FR-015. The fixed configured token is still never accepted.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Access that expires (Priority: P1)
@@ -100,7 +106,7 @@ A client reading the gateway's sign-in description learns that refresh and revoc
 - **FR-012**: The sign-in description MUST list the authorization-code and refresh grants, give the revocation address, and list the client authentication methods the gateway accepts.
 - **FR-013**: Token values MUST NOT be written to any log.
 - **FR-014**: The operator documentation MUST describe the lifetimes, the refresh and revocation calls, and where the store lives.
-- **FR-015**: The gateway's fixed configured token MUST NOT be accepted as a bearer on requests; only access tokens issued by the gateway that have not expired or been revoked are accepted.
+- **FR-015**: The gateway's fixed configured token MUST NOT be accepted as a bearer on requests. Only access tokens issued by the gateway that have not expired or been revoked are accepted, with one exception: the separate Cline token defined in the client mode feature (spec 002) is accepted as a bearer in `cline` mode and in the combined mode.
 - **FR-016**: Only the authorization-code sign-in MUST receive a refresh token. A client-credentials sign-in receives an access token only.
 
 ### Key Entities
