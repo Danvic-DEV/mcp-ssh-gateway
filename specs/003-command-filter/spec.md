@@ -53,7 +53,7 @@ The operator can find every refused command in the log with the time, the client
 **Acceptance Scenarios**:
 
 1. **Given** a refused command, **When** it is refused, **Then** the log records the time, the client address and the command.
-2. **Given** a refused command, **When** the caller reads the reply, **Then** it is a generic refusal (HTTP 403) that does not say which list or entry matched.
+2. **Given** a refused command, **When** the caller reads the reply, **Then** it is a generic "403 Forbidden" refusal that does not say which list or entry matched.
 3. **Given** a refused command, **When** the log is read, **Then** it contains no credentials.
 
 ---
@@ -91,7 +91,7 @@ An operator who sets neither list sees the gateway behave exactly as before.
 - **FR-004**: When the allowlist is set, a command that does not match it MUST be refused. When it is not set, any command not matched by the blocklist MUST be allowed.
 - **FR-005**: A list entry MUST match a command when the command begins with that entry (so `chmod 777` matches `chmod 777 file` and does not match `chmod 644 file`). A leading `sudo` and a directory in front of the program name MUST NOT change the result.
 - **FR-006**: A refused command MUST NOT be run on the server.
-- **FR-007**: The reply to a refused command MUST be a generic refusal (HTTP 403) that does not reveal the lists or which entry matched.
+- **FR-007**: The reply to a refused command MUST be a generic "403 Forbidden" refusal that does not reveal the lists or which entry matched.
 - **FR-008**: Every refused command MUST be logged with the time, the client's address, and the attempted command. The log MUST NOT contain credentials.
 - **FR-009**: An unusable list entry MUST stop the gateway starting, with an error that names the setting and the entry. Spaces around entries and a trailing comma MUST NOT matter.
 - **FR-010**: The lists MUST be applied to every request that runs a command, whether or not the caller confirms a destructive command and whether or not it runs with elevated rights.

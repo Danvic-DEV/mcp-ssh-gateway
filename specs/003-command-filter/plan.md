@@ -61,9 +61,9 @@ README.md                # CHANGED
 
 **Structure Decision**: a separate module with a pure decision function, as with `ip_allowlist.py`, so the rules are tested without SSH.
 
-## Decisions made in this plan (to be confirmed)
+## Decisions made in this plan (confirmed by the operator 2026-12-10)
 
-- **What "403" means for a tool call**: `execute_command` is an MCP tool, so the reply to a refused command travels inside a normal tool result; the HTTP status of that response cannot be 403 without parsing every MCP message in middleware. The plan returns a generic tool result reading "403 Forbidden" and does not run the command. The spec (FR-007) says "HTTP 403"; this needs your confirmation.
+- **What "403" means for a tool call**: `execute_command` is an MCP tool, so the reply to a refused command travels inside a normal tool result; the HTTP status of that response cannot be 403 without parsing every MCP message in middleware. The plan returns a generic tool result reading "403 Forbidden" and does not run the command. The spec's wording was changed from "HTTP 403" to a "403 Forbidden" reply to match.
 - **How the tool learns the client address**: the existing IP middleware already resolves it; the plan stores it in a request-scoped context variable so the tool can log it.
 - **Matching**: an entry matches a command part when the part, after removing a leading `sudo` (and its flags) and any directory in front of the program, starts with the entry at a word boundary.
 - **Command lines with several commands**: split on `;`, `&&`, `||`, `|`, `&` and newlines; the contents of `$(...)` and backticks are also checked as parts. The line is allowed only if every part is allowed and none is blocked.

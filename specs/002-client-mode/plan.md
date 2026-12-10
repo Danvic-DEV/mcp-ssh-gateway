@@ -61,7 +61,7 @@ README.md                # CHANGED: document the modes
 
 **Structure Decision**: one new module beside `ip_allowlist.py`, so the rules can be tested without starting the server, and a small change to the existing middleware.
 
-## Decisions made in this plan (to be confirmed)
+## Decisions made in this plan (confirmed by the operator 2026-12-10)
 
 - **How the combined mode is switched on**: `CLIENT_MODE` takes a comma separated list. `claude,cline` is the combined mode. `generic` is only valid alone (spec FR-011 says it cannot be part of the combined mode). The spec does not say how the operator turns the combined mode on, so this is a plan decision.
 - **Name of the Cline token setting**: `CLINE_TOKEN`. The spec says only "a separate long-lived token".

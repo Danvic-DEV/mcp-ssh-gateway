@@ -60,11 +60,11 @@ README.md                # CHANGED
 
 **Structure Decision**: one module owning all token state, so the rules (expiry, rotation, family revocation) are tested without HTTP.
 
-## Decisions made in this plan (to be confirmed)
+## Decisions made in this plan (confirmed by the operator 2026-12-10)
 
-- **What `AUTH_TOKEN` means afterwards**: the spec says the fixed token is never accepted as a bearer. `AUTH_TOKEN` is today also the switch that turns bearer checking on, and `REQUIRE_AUTH` refuses to start without it. The plan keeps `AUTH_TOKEN` only as that switch (its value is never accepted as a bearer). Whether it should be replaced by a different setting is not decided by the spec.
+- **What `AUTH_TOKEN` means afterwards**: the spec says the fixed token is never accepted as a bearer. `AUTH_TOKEN` is today also the switch that turns bearer checking on, and `REQUIRE_AUTH` refuses to start without it. The plan keeps `AUTH_TOKEN` only as that switch (its value is never accepted as a bearer). A new setting to replace it was rejected because it would break deployments that set only `AUTH_TOKEN`.
 - **Cline token**: the separate token from spec 002 stays accepted as the clarified exception; the middleware asks `client_mode` first, then `tokens`.
 - **Token form**: random URL-safe values; stored and compared as SHA-256 hashes.
-- **Discovery document**: `grant_types_supported` lists `authorization_code`, `refresh_token` and `client_credentials` (still offered); `token_endpoint_auth_methods_supported` lists `client_secret_post` and `none` (PKCE sign-in presents no secret). The spec says only "the methods the gateway accepts"; the exact list needs your confirmation.
+- **Discovery document**: `grant_types_supported` lists `authorization_code`, `refresh_token` and `client_credentials` (still offered); `token_endpoint_auth_methods_supported` lists `client_secret_post` and `none` (PKCE sign-in presents no secret). 
 - **Order with spec 002**: build this feature first; it removes the fixed-token bearer that spec 002's FR-008 forbids.
 - **Revocation endpoint**: public like the other OAuth paths, always answers 200.
