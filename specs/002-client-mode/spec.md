@@ -14,6 +14,7 @@
 
 - Q: Which bearer token does a `cline` client present? → A: A separate long-lived token the operator sets for `cline` mode only; the gateway's fixed configured token is still never accepted as a bearer (token lifecycle spec 004).
 - Q: When all modes run at once, how does the gateway decide which sign-in a request is held to? → A: By what the request carries: a valid OAuth-issued token or the Cline token is accepted, anything else is refused; `generic` (no sign-in) cannot be part of the combined mode.
+- Q: In `cline` mode, is bearer checking on even when `AUTH_TOKEN` is unset? → A: Yes. Selecting `cline` (or the combined mode) turns bearer checking on, whether or not `AUTH_TOKEN` is set.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -91,7 +92,7 @@ An operator who mistypes the setting finds out when the gateway starts, not when
 - **FR-001**: The operator MUST be able to choose how clients sign in by setting `CLIENT_MODE` to `claude`, `cline` or `generic`.
 - **FR-002**: When `CLIENT_MODE` is unset or blank, the gateway MUST behave as `claude`, which is how it behaves today.
 - **FR-003**: In `claude` mode the gateway MUST offer the OAuth authorization-code flow with PKCE and require a valid sign-in to use it, exactly as today.
-- **FR-004**: In `cline` mode the gateway MUST accept clients over the SSE transport that present the Cline token as a bearer token, and MUST refuse clients that present no token or a wrong one.
+- **FR-004**: In `cline` mode the gateway MUST accept clients over the SSE transport that present the Cline token as a bearer token, and MUST refuse clients that present no token or a wrong one. Selecting `cline` (or the combined mode) MUST turn bearer checking on whether or not `AUTH_TOKEN` is set.
 - **FR-005**: In `generic` mode the gateway MUST accept clients without credentials.
 - **FR-006**: An unrecognised `CLIENT_MODE` value MUST stop the gateway starting, with an error naming the setting and the value. Letter case and surrounding spaces MUST NOT matter.
 - **FR-007**: The gateway MUST say at startup which mode is in force, and MUST warn that no sign-in is required whenever it runs in `generic` mode.
@@ -117,6 +118,6 @@ An operator who mistypes the setting finds out when the gateway starts, not when
 
 ## Assumptions
 
-- An operator can choose a single mode, or all modes at once (FR-011).
+- An operator can choose a single mode, or `claude` and `cline` together (FR-011).
 - The bearer token used in `cline` mode is a separate long-lived token the operator sets for that mode only.
 - The existing OAuth flow, discovery paths and token handling are reused for `claude` mode without change.

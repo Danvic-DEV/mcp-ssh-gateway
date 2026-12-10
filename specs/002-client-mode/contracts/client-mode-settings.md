@@ -1,13 +1,9 @@
 # Contract: client mode settings
 
-The gateway's interface for this feature is its environment settings and the startup and request behaviour they cause.
-
-## Settings
-
 | Setting | Values | Default | Effect |
 |---------|--------|---------|--------|
 | `CLIENT_MODE` | `claude`, `cline`, `generic`, or `claude,cline` | `claude` | chooses how clients sign in |
-| `CLINE_TOKEN` | any non-blank string | none | the bearer token a Cline client presents; required when `cline` is on |
+| `CLINE_TOKEN` | any non-blank string | none | the bearer a Cline client presents; required when `cline` is on |
 
 ## Startup behaviour
 
@@ -23,9 +19,9 @@ The gateway's interface for this feature is its environment settings and the sta
 
 | Mode | Bearer accepted |
 |------|-----------------|
-| `claude` | the gateway-issued access token (as today) |
+| `claude` | the gateway-issued access token |
 | `cline` | `CLINE_TOKEN` |
 | `claude,cline` | either of the above |
 | `generic` | no bearer needed |
 
-Any other request gets the existing HTTP 401 with `WWW-Authenticate: Bearer`. The IP allowlist (spec 001) runs before this check in every mode. OAuth and discovery paths stay public as today.
+Any other request gets the existing HTTP 401 with `WWW-Authenticate: Bearer`. The IP allowlist (spec 001) runs before this check in every mode. OAuth and discovery paths stay public as today. The value of `AUTH_TOKEN` is never accepted as a bearer in any mode.

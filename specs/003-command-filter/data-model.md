@@ -2,17 +2,18 @@
 
 ## List setting
 - **Source**: `COMMAND_BLOCKLIST`, `COMMAND_ALLOWLIST` environment variables.
-- **Value**: ordered list of entries (text). Entries may contain spaces (for example `chmod 777`).
-- **Rules**: split on commas; surrounding spaces trimmed; empty entries from a trailing comma ignored; an entry with a shell control character is an error naming the setting and entry; unset or blank means an empty list.
+- **Value**: ordered list of entries (text); entries may contain spaces (for example `chmod 777`).
+- **Rules**: split on commas; surrounding spaces trimmed; a trailing comma is ignored; an entry that is empty after trimming in any other position, or contains `;`, `&`, `|`, a backtick, `$` or a newline, is an error naming the setting and entry; unset or blank gives an empty list.
 
 ## Command part
-- **Derived from**: a command line, split at `;`, `&&`, `||`, `|`, `&`, newline, plus the contents of `$(...)` and backticks.
-- **Normalised for matching**: leading `sudo` and its flags removed, directory removed from the program name.
+- **Derived from**: a command line, split at `;`, `&&`, `||`, `|`, `&` and newline, plus the contents of `$(...)` and backticks, each treated as an extra part.
+- **Normalised for matching**: a plain leading `sudo` removed; a directory removed from the program name. An entry matches when the normalised part begins with it and the next character is a space or the part ends.
+- **Special case**: a part whose `sudo` has any option is not matched at all; it makes the command refused while either list is set.
 
 ## Decision
 - **Inputs**: the parts, the blocklist, the allowlist.
-- **Output**: allow, or refuse.
-- **Rules**: refuse if any part matches the blocklist; else if the allowlist is non-empty, refuse unless every part matches it; else allow.
+- **Output**: allow or refuse.
+- **Rules**: if neither list is set, allow (unchanged). Otherwise refuse on any `sudo` with options; refuse if any part matches the blocklist; then, if the allowlist is non-empty, refuse unless every part matches it; otherwise allow.
 
 ## Refusal record (log line)
-- Time (from the log format), client address, attempted command. No credentials.
+- Time, client address, attempted command. No gateway-handled credentials (the sudo password argument is never read by the filter); the command is logged as sent.

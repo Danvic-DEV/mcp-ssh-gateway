@@ -6,7 +6,7 @@
 
 ## Summary
 
-Add a `CLIENT_MODE` setting that chooses how clients sign in: `claude` (today's OAuth flow, the default), `cline` (a separate bearer token over SSE and the MCP path), `generic` (no sign-in, internal use), or `claude,cline` together. The setting is read and validated at startup by a new module, in the same style as `ip_allowlist.py`, and the existing bearer middleware asks it which tokens are acceptable. Nothing changes when the setting is unset.
+Add a `CLIENT_MODE` setting that chooses how clients sign in: `claude` (today's OAuth flow, the default), `cline` (a separate Cline token as bearer over SSE and the MCP path), `generic` (no sign-in, internal use), or `claude,cline` together. A new module reads and validates the setting at startup, in the same style as `ip_allowlist.py`, and the existing bearer middleware asks it which bearers are acceptable. Nothing changes when the setting is unset.
 
 ## Technical Context
 
@@ -14,7 +14,7 @@ Add a `CLIENT_MODE` setting that chooses how clients sign in: `claude` (today's 
 
 **Primary Dependencies**: Starlette, uvicorn, `mcp` (FastMCP, `mcp<2`), paramiko, python-dotenv (existing; no new dependency)
 
-**Storage**: none (environment settings only)
+**Storage**: N/A (environment settings only)
 
 **Testing**: unittest-style tests under `tests/` using `httpx` `ASGITransport` against the Starlette app, as the existing tests do
 
@@ -30,7 +30,7 @@ Add a `CLIENT_MODE` setting that chooses how clients sign in: `claude` (today's 
 
 ## Constitution Check
 
-The constitution at `.specify/memory/constitution.md` is still Speckit's unfilled template, so there are no gates to apply. Skipped.
+The constitution at `.specify/memory/constitution.md` is still Speckit's unfilled template, so there are no gates to apply. Skipped, before and after design.
 
 ## Project Structure
 
@@ -51,22 +51,22 @@ specs/002-client-mode/
 
 ```text
 src/ssh_mcp_server/
-├── client_mode.py       # NEW: parse and validate CLIENT_MODE and the Cline token; decide whether a bearer is acceptable
-└── server.py            # CHANGED: startup check and the bearer middleware use client_mode
+├── client_mode.py       # NEW: parse and validate CLIENT_MODE and CLINE_TOKEN; decide whether a bearer is acceptable
+└── server.py            # CHANGED: startup check; the bearer middleware uses client_mode
 tests/
 └── test_client_mode.py  # NEW
-env.example              # CHANGED: document the settings
-README.md                # CHANGED: document the modes
+env.example              # CHANGED
+README.md                # CHANGED
 ```
 
-**Structure Decision**: one new module beside `ip_allowlist.py`, so the rules can be tested without starting the server, and a small change to the existing middleware.
+**Structure Decision**: one new module beside `ip_allowlist.py`, so the rules are tested without starting the server, and a small change to the existing middleware.
 
-## Decisions made in this plan (confirmed by the operator 2026-12-10)
+## Decisions (operator confirmed 2026-12-10)
 
-- **How the combined mode is switched on**: `CLIENT_MODE` takes a comma separated list. `claude,cline` is the combined mode. `generic` is only valid alone (spec FR-011 says it cannot be part of the combined mode). The spec does not say how the operator turns the combined mode on, so this is a plan decision.
-- **Name of the Cline token setting**: `CLINE_TOKEN`. The spec says only "a separate long-lived token".
-- **When a bearer is accepted**: in `claude` mode the existing check against the gateway-issued token; in `cline` mode a constant-time comparison with `CLINE_TOKEN`; in the combined mode either; in `generic` mode no check.
+- The combined mode is switched on with `CLIENT_MODE=claude,cline`; `generic` is valid only alone. The Cline token setting is `CLINE_TOKEN`.
+- A bearer is acceptable when: `claude` is on and it is a valid gateway-issued token; or `cline` is on and it equals `CLINE_TOKEN`; or the mode is `generic`.
+- Selecting `cline` (or the combined mode) turns bearer checking on whether or not `AUTH_TOKEN` is set. `AUTH_TOKEN` only turns checking on for `claude` mode, and its value is never accepted as a bearer.
 
-## Dependency to resolve before tasks
+## Dependency on spec 004
 
-- **Spec FR-008 versus today's behaviour**: the spec says the fixed configured token (`AUTH_TOKEN`) must not be accepted as a bearer in any mode. Today the issued access token *is* `AUTH_TOKEN`, so `claude` mode accepts it. That requirement cannot be met until the token lifecycle feature (spec 004) issues real per-sign-in tokens. Until then `claude` mode keeps today's check (spec User Story 1 requires "exactly as today"). The task list should sequence spec 004 first, or mark that sentence of FR-008 as satisfied by spec 004.
+The fixed `AUTH_TOKEN` value must not be accepted as a bearer in any mode (spec FR-008), but today the issued token is that value. Build the token lifecycle feature (spec 004) first. The `claude` mode check in this feature then calls spec 004's issued-token check.

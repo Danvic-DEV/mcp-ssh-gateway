@@ -13,6 +13,9 @@
 ### Session 2026-12-10
 
 - Q: Is the Cline token from spec 002 accepted as a bearer? → A: Yes. In `cline` mode, and in the combined mode, the separate Cline token is accepted as a bearer, as an explicit exception to FR-015. The fixed configured token is still never accepted.
+- Q: Is a refresh token tied to the client that received it? → A: Yes. A refresh token works only when the request names the same `client_id` as the sign-in that issued it; any other `client_id` is refused as `invalid_grant`.
+- Q: Does signing in or refreshing still need `AUTH_TOKEN` to be set? → A: No. Sign-in, refresh and revocation work whether or not `AUTH_TOKEN` is set; the setting only turns bearer checking on.
+- Q: What does the `AUTH_TOKEN` setting mean afterwards? → A: (Decided by the operator on 2026-12-10 and recorded here.) It only turns bearer checking on; its value is never accepted as a bearer.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -94,8 +97,8 @@ A client reading the gateway's sign-in description learns that refresh and revoc
 
 - **FR-001**: Every access token the gateway issues MUST expire after one hour, and the token response MUST state that lifetime as 3600 seconds.
 - **FR-002**: The gateway MUST check expiry on every request and refuse an expired access token exactly as it refuses a missing one.
-- **FR-003**: A sign-in MUST also issue a refresh token valid for seven days.
-- **FR-004**: The gateway MUST accept a refresh token in exchange for a new access token and a new refresh token.
+- **FR-003**: An authorization-code sign-in MUST also issue a refresh token valid for seven days.
+- **FR-004**: The gateway MUST accept a refresh token, together with the same `client_id` that signed in, in exchange for a new access token and a new refresh token. A different `client_id` MUST be refused like any other unusable refresh token.
 - **FR-005**: A refresh token MUST work once only; the one used is invalid afterwards.
 - **FR-006**: An unknown, expired, revoked or already-used refresh token MUST be refused with the standard error, without saying which of those it was.
 - **FR-007**: When an already-used refresh token is presented again, the gateway MUST also revoke the tokens issued from that sign-in and log a warning.
@@ -106,7 +109,7 @@ A client reading the gateway's sign-in description learns that refresh and revoc
 - **FR-012**: The sign-in description MUST list the authorization-code and refresh grants, give the revocation address, and list the client authentication methods the gateway accepts.
 - **FR-013**: Token values MUST NOT be written to any log.
 - **FR-014**: The operator documentation MUST describe the lifetimes, the refresh and revocation calls, and where the store lives.
-- **FR-015**: The gateway's fixed configured token MUST NOT be accepted as a bearer on requests. Only access tokens issued by the gateway that have not expired or been revoked are accepted, with one exception: the separate Cline token defined in the client mode feature (spec 002) is accepted as a bearer in `cline` mode and in the combined mode.
+- **FR-015**: The gateway's fixed configured token MUST NOT be accepted as a bearer on requests; the `AUTH_TOKEN` setting only turns bearer checking on and its value is never accepted as a bearer. Signing in, refreshing and revoking MUST work whether or not `AUTH_TOKEN` is set. Only access tokens issued by the gateway that have not expired or been revoked are accepted, with one exception: the separate Cline token defined in the client mode feature (spec 002) is accepted as a bearer in `cline` mode and in the combined mode.
 - **FR-016**: Only the authorization-code sign-in MUST receive a refresh token. A client-credentials sign-in receives an access token only.
 
 ### Key Entities
