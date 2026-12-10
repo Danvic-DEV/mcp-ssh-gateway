@@ -20,7 +20,7 @@ No `NEEDS CLARIFICATION` items remain in the technical context.
 - **Rationale**: spec SC-005.
 
 ## R5 Existing code touched
-- `oauth_token` returns `AUTH_TOKEN` for both grants today; `_is_valid_bearer_header` compares against `AUTH_TOKEN`; `oauth_authorization_server_metadata` builds the discovery document; `_is_public_oauth_path` lists public paths. All four change. The helper `_issued_access_token()` (returns `AUTH_TOKEN` today) is replaced by the token manager's validation. `oauth_token` returns 503 `server_misconfigured` when `AUTH_TOKEN` is unset; that gate is removed for the authorization-code and refresh grants so sign-in does not depend on `AUTH_TOKEN` (spec clarification 4). `hardening.py` uses `AUTH_TOKEN` only as a presence check, so it is unaffected.
+- `oauth_token` returns `AUTH_TOKEN` for both grants today; `_is_valid_bearer_header` compares against `AUTH_TOKEN`; `oauth_authorization_server_metadata` builds the discovery document; `_is_public_oauth_path` lists public paths. All four change. The helper `_issued_access_token()` (returns `AUTH_TOKEN` today) is replaced by the token manager's validation. `oauth_token` returns 503 `server_misconfigured` when `AUTH_TOKEN` is unset; that gate is removed for all sign-in grants (authorization-code, refresh and client-credentials) so sign-in does not depend on `AUTH_TOKEN` (spec clarification 4). `hardening.py` uses `AUTH_TOKEN` only as a presence check, so it is unaffected.
 
 ## R6 Store failure
 - **Decision**: a missing, unreadable or malformed file is treated as empty and logged at WARNING; expired entries are dropped on load and on each write.
